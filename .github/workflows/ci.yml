@@ -44,7 +44,7 @@ jobs:
 
       - name: Run Tests
         run: |
-          pytest -v
+          python -m pytest -v
 
       - name: Run Bandit
         run: |
