@@ -1,0 +1,82 @@
+
+name: FastAPI Docker Security CI
+
+"on":
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  # -------------------------------
+  # JOB 1: PYTHON SECURITY CHECKS
+  # -------------------------------
+
+  python-security:
+    name: Python Security Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install bandit pip-audit pytest httpx
+
+      - name: Compile Python Code
+        run: |
+          python -m compileall -q app
+
+      - name: Run Tests
+        run: |
+          pytest -v
+
+      - name: Run Bandit
+        run: |
+          bandit -r app -ll
+
+      - name: Audit Dependencies
+        run: |
+          pip-audit -r requirements.txt
+
+
+    # -------------------------------
+  # JOB 2: DOCKER BUILD AND SCAN
+  # -------------------------------
+
+  docker-security:
+    name: Docker Build and Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: |
+          docker build -t fastapi-secure:ci .
+
+      - name: Scan Docker Image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: fastapi-secure:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
