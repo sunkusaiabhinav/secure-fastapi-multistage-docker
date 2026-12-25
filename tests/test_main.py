@@ -1,4 +1,4 @@
-"""Tests for the FastAPI task application."""
+"""Test cases for the FastAPI task management application."""
 
 from fastapi.testclient import TestClient
 
@@ -8,7 +8,7 @@ client = TestClient(app)
 
 
 def test_create_task() -> None:
-    """Verify that a task can be created."""
+    """Verify that a new task can be created successfully."""
     response = client.post(
         "/tasks",
         json={"title": "Learn Python typing"},
@@ -20,7 +20,7 @@ def test_create_task() -> None:
 
 
 def test_create_task_with_empty_title() -> None:
-    """Verify that an empty title is rejected."""
+    """Verify that creating a task with an empty title is rejected."""
     response = client.post(
         "/tasks",
         json={"title": ""},
@@ -30,7 +30,7 @@ def test_create_task_with_empty_title() -> None:
 
 
 def test_get_tasks() -> None:
-    """Verify that the task list is returned."""
+    """Verify that the API returns a list of tasks."""
     response = client.get("/tasks")
 
     assert response.status_code == 200

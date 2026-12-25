@@ -1,4 +1,8 @@
-"""FastAPI application for managing simple tasks."""
+"""
+FastAPI application for managing tasks.
+
+Provides endpoints to create, retrieve, and monitor tasks.
+"""
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
@@ -11,13 +15,17 @@ app = FastAPI(
 
 
 class TaskCreate(BaseModel):
-    """Validate incoming task creation requests."""
+    """Validate the data provided when creating a new task."""
 
-    title: str = Field(min_length=1, max_length=100)
+    title: str = Field(
+        min_length=1,
+        max_length=100,
+        description="Title of the task",
+    )
 
 
 class Task(BaseModel):
-    """Represent a task."""
+    """Represent a task with its ID, title, and completion status."""
 
     id: int
     title: str
@@ -32,25 +40,29 @@ tasks: list[Task] = [
 
 @app.get("/")
 def home() -> dict[str, str]:
-    """Return the welcome message."""
+    """Return the welcome message for the application."""
     return {"message": "Welcome to Docker Multi-Stage Backend"}
 
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
-    """Return application health status."""
+    """Check whether the application is running."""
     return {"status": "healthy"}
 
 
 @app.get("/tasks", response_model=list[Task])
 def get_tasks() -> list[Task]:
-    """Return all available tasks."""
+    """Retrieve all available tasks."""
     return tasks
 
 
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(task_data: TaskCreate) -> Task:
-    """Create and return a new task."""
+    """
+    Create a new task.
+
+    Generate a unique task ID, save the task, and return it.
+    """
     next_id = max((task.id for task in tasks), default=0) + 1
 
     new_task = Task(
